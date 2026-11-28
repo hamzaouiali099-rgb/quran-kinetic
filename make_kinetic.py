@@ -132,6 +132,18 @@ def duration(path):
 
 
 # ---------- توقيت الكلمات (تقديري) ----------
+def tokenize(text):
+    """يقسّم النص إلى كلمات، ويُلصق علامات الوقف المنفردة بالكلمة السابقة."""
+    words = []
+    for tok in text.split():
+        has_letter = any(unicodedata.category(c).startswith("L") for c in tok)
+        if words and not has_letter:
+            words[-1] += tok
+        else:
+            words.append(tok)
+    return words
+
+
 def weight(word):
     letters = [c for c in word
                if not unicodedata.category(c).startswith("M") and c != "ـ"]
@@ -339,7 +351,7 @@ def main():
     total = round(t0 + 0.2, 2)
     wt = []
     for i, (text, n, s, a) in enumerate(items):
-        wt.append(word_times(text.split(), starts[i] + 0.05,
+        wt.append(word_times(tokenize(text), starts[i] + 0.05,
                              starts[i] + durs[i] - tails[i]))
 
     static = make_static(title)
@@ -347,7 +359,7 @@ def main():
     dim_cache, big_cache, scaled_cache, color_of = {}, {}, {}, {}
     counter = 0
     for i, (text, n, s, a) in enumerate(items):
-        for k in range(len(text.split())):
+        for k in range(len(tokenize(text))):
             color_of[(i, k)] = PALETTE[counter % len(PALETTE)]
             counter += 1
 
@@ -374,7 +386,7 @@ def main():
         for f in range(n_frames):
             t = f / FPS
             ai = max(0, bisect.bisect_right(starts, t) - 1)
-            words = items[ai][0].split()
+            words = tokenize(items[ai][0])
             active, onset = None, 0.0
             for k, (ws, we) in enumerate(wt[ai]):
                 if t >= ws:
