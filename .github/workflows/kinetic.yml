@@ -1,0 +1,53 @@
+name: Make Kinetic Quran Video
+
+on:
+  workflow_dispatch:
+    inputs:
+      surah:
+        description: "رقم السورة (104 = الهمزة)"
+        default: "104"
+      from_ayah:
+        description: "من الآية"
+        default: "1"
+      to_ayah:
+        description: "إلى الآية (999 = حتى النهاية)"
+        default: "999"
+      title:
+        description: "عنوان اختياري (فارغ = اسم السورة)"
+        default: ""
+      basmala:
+        description: "بسملة في البداية؟ (0 = لا، 1 = نعم)"
+        default: "0"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install system packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fonts-hosny-amiri libraqm0 libfribidi0
+
+      - name: Install Python packages
+        run: pip install -r requirements.txt
+
+      - name: Build video
+        env:
+          SURAH: ${{ github.event.inputs.surah || '104' }}
+          FROM_AYAH: ${{ github.event.inputs.from_ayah || '1' }}
+          TO_AYAH: ${{ github.event.inputs.to_ayah || '999' }}
+          TITLE: ${{ github.event.inputs.title }}
+          BASMALA: ${{ github.event.inputs.basmala || '0' }}
+        run: python make_kinetic.py
+
+      - name: Upload video
+        uses: actions/upload-artifact@v4
+        with:
+          name: kinetic-video
+          path: output/*.mp4
