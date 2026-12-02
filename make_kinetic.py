@@ -27,8 +27,8 @@ TO_AYAH = int(os.environ.get("TO_AYAH") or "999")
 TITLE = os.environ.get("TITLE", "").strip()
 BASMALA = os.environ.get("BASMALA", "0").strip() == "1"
 
-RECITER = "Alafasy_128kbps"
-RECITER_NAME = "مشاري راشد العفاسي"
+RECITER = "Yasser_Ad-Dussary_128kbps"
+RECITER_NAME = "ياسر الدوسري"
 W, H = 1080, 1920
 BW, BH = 1620, 2880
 FPS = 30
